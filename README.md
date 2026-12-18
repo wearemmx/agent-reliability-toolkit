@@ -25,7 +25,7 @@ Agent demos often show a final answer but hide whether required actions ran, whe
 
 ## Install from source
 
-The project is not currently published on PyPI. Clone the repository and install the local package:
+The project is not currently published on PyPI. Clone the repository and install the local package. See [RELEASING.md](RELEASING.md) for the maintainer release process:
 
 ```bash
 git clone https://github.com/wearemmx/agent-reliability-toolkit.git
