@@ -2,7 +2,7 @@
 
 Framework-agnostic Python primitives for recording AI-agent execution traces and checking explicit run requirements.
 
-> **Status: early prototype (0.3.0).** This project is new and has not yet been independently reviewed or adopted by external users. It is not a security product and does not prove that an agent's answer is factually correct.
+> **Status: early prototype (0.3.1).** This project is new and has not yet been independently reviewed or adopted by external users. It is not a security product and does not prove that an agent's answer is factually correct.
 
 ## Why
 
