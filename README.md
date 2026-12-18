@@ -2,7 +2,7 @@
 
 Framework-agnostic Python primitives for recording AI-agent execution traces and checking explicit run requirements.
 
-> **Status: early prototype (0.2.0).** This project is new and has not yet been independently reviewed or adopted by external users. It is not a security product and does not prove that an agent's answer is factually correct.
+> **Status: early prototype (0.3.0).** This project is new and has not yet been independently reviewed or adopted by external users. It is not a security product and does not prove that an agent's answer is factually correct.
 
 ## Why
 
@@ -26,10 +26,8 @@ from agent_reliability import RunTrace, evaluate_run
 trace = RunTrace("demo-001")
 trace.start_step("plan", input_data={"goal": "summarize"})
 trace.finish_step("plan", "succeeded", output_data={"task_count": 2})
-
 trace.start_step("tool_lookup", metadata={"tool": "browser"})
 trace.finish_step("tool_lookup", "succeeded")
-
 trace.start_step("verify")
 trace.finish_step("verify", "succeeded")
 
@@ -41,31 +39,32 @@ print(report.to_dict())
 print(trace.to_json())
 ```
 
-For compatibility, `record(name, "succeeded")` remains supported for integrations that already report completed steps as a single record.
+## Run the end-to-end example
+
+The example injects a deterministic local search stub. It makes no network calls; replace the callable with your own tool integration.
+
+```bash
+PYTHONPATH=src python examples/research_agent.py
+```
+
+The workflow records planning, tool execution, and summarization. The integration tests cover both a successful tool call and a simulated tool exception.
 
 ## Run tests
 
 ```bash
-python -m unittest discover -s tests -v
+PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-The GitHub Actions workflow runs this test suite on Python 3.10–3.13 for pushes and pull requests.
+The GitHub Actions workflow runs the suite on Python 3.10–3.13 for pushes and pull requests.
 
 ## Important limitations
 
 - The library records what the integrating application reports; it cannot independently prove that an external action occurred.
+- The included search tool is a deterministic test stub, not live search.
 - Lifecycle checks validate the sequence of records, not the behavior of the external tool.
 - Digests are not encryption and may reveal equality of repeated values. Do not pass secrets or sensitive personal data unless you have assessed the implications.
 - Traces are in-memory; persistence, distributed coordination, retries, policy engines, and provider adapters are not implemented.
 - A passing report means only that the configured deterministic checks passed. It is not a quality, safety, or truthfulness certification.
-
-## Project direction
-
-1. Stable trace schema and event lifecycle.
-2. Pluggable evidence adapters for tools and external actions.
-3. Evaluation datasets and reproducible agent-run benchmarks.
-4. Policy checks for retries, duplicate actions, and approval boundaries.
-5. Optional integrations that remain provider-neutral.
 
 ## Contributing
 
