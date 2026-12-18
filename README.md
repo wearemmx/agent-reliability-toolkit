@@ -81,7 +81,7 @@ GitHub Actions runs the test suite on Python 3.10–3.13 and builds and smoke-in
 - Traces are in-memory; persistence, distributed coordination, retries, policy engines, and provider adapters are not implemented.
 - A passing report means only that the configured deterministic checks passed. It is not a quality, safety, or truthfulness certification.
 
-## Contributing
+## Project history\n\nSee [CHANGELOG.md](CHANGELOG.md) for the version history. Citation metadata is provided in [CITATION.cff](CITATION.cff).\n\n## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Please open an issue before large changes.
 
