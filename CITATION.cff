@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Agent Reliability Toolkit"
+authors:
+  - name: "ddDewMT"
+version: 0.3.0
+date-released: 2026-12-18
+url: "https://github.com/wearemmx/agent-reliability-toolkit"
+license: Apache-2.0
