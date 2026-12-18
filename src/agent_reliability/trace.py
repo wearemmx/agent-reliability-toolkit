@@ -9,6 +9,7 @@ import json
 from typing import Any, Literal
 
 StepStatus = Literal["started", "succeeded", "failed", "skipped"]
+_TERMINAL_STATUSES = {"succeeded", "failed", "skipped"}
 
 
 def _digest(value: Any) -> str:
@@ -50,9 +51,13 @@ class RunTrace:
         started_at: datetime | None = None,
         finished_at: datetime | None = None,
     ) -> StepRecord:
-        """Append a step without retaining raw prompts, outputs, or exception text."""
-        if not name.strip():
+        """Append a step record without retaining raw payloads or exception text."""
+        if not isinstance(name, str) or not name.strip():
             raise ValueError("step name must not be empty")
+        if status not in {"started", "succeeded", "failed", "skipped"}:
+            raise ValueError(f"unsupported step status: {status!r}")
+        if status == "started" and (output_data is not None or error is not None):
+            raise ValueError("started steps cannot include output_data or error")
         if status == "failed" and error is None:
             error_type = "UnspecifiedError"
         else:
@@ -72,9 +77,83 @@ class RunTrace:
         self.steps.append(record)
         return record
 
+    def _active_starts(self) -> dict[str, StepRecord]:
+        active: dict[str, StepRecord] = {}
+        for step in self.steps:
+            if step.status == "started":
+                active[step.name] = step
+            elif step.status in _TERMINAL_STATUSES:
+                active.pop(step.name, None)
+        return active
+
+    def start_step(
+        self,
+        name: str,
+        *,
+        input_data: Any = None,
+        metadata: dict[str, str] | None = None,
+        started_at: datetime | None = None,
+    ) -> StepRecord:
+        """Start a named step, rejecting a second active instance with the same name."""
+        if name in self._active_starts():
+            raise ValueError(f"step is already active: {name}")
+        return self.record(
+            name, "started", input_data=input_data, metadata=metadata, started_at=started_at
+        )
+
+    def finish_step(
+        self,
+        name: str,
+        status: Literal["succeeded", "failed", "skipped"],
+        *,
+        output_data: Any = None,
+        error: BaseException | None = None,
+        metadata: dict[str, str] | None = None,
+        finished_at: datetime | None = None,
+    ) -> StepRecord:
+        """Finish a previously started step and preserve its original start timestamp."""
+        if status not in _TERMINAL_STATUSES:
+            raise ValueError("finish status must be succeeded, failed, or skipped")
+        start = self._active_starts().get(name)
+        if start is None:
+            raise ValueError(f"no active step named: {name}")
+        original_start = datetime.fromisoformat(start.started_at)
+        merged_metadata = dict(start.metadata)
+        merged_metadata.update(metadata or {})
+        return self.record(
+            name,
+            status,
+            output_data=output_data,
+            error=error,
+            metadata=merged_metadata,
+            started_at=original_start,
+            finished_at=finished_at,
+        )
+
+    def lifecycle_issues(self) -> tuple[str, ...]:
+        """Return duplicate-start and unfinished-step issues without guessing external state."""
+        active: dict[str, StepRecord] = {}
+        issues: list[str] = []
+        for index, step in enumerate(self.steps):
+            if step.status == "started":
+                if step.name in active:
+                    issues.append(
+                        f"step {step.name!r} started again before its previous start was finished "
+                        f"(record {index})"
+                    )
+                active[step.name] = step
+            elif step.status in _TERMINAL_STATUSES:
+                active.pop(step.name, None)
+        for name in sorted(active):
+            issues.append(f"step {name!r} was started but never finished")
+        return tuple(issues)
+
     def to_dict(self) -> dict[str, Any]:
-        return {"run_id": self.run_id, "created_at": self.created_at,
-                "steps": [asdict(step) for step in self.steps]}
+        return {
+            "run_id": self.run_id,
+            "created_at": self.created_at,
+            "steps": [asdict(step) for step in self.steps],
+        }
 
     def to_json(self, *, indent: int = 2) -> str:
         return json.dumps(self.to_dict(), indent=indent, sort_keys=True)
