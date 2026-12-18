@@ -23,15 +23,15 @@ Agent demos often show a final answer but hide whether required actions ran, whe
 - Python 3.10 or newer.
 - No runtime third-party dependencies.
 
-## Install from source
+## Install
 
-The project is not currently published on PyPI. Clone the repository and install the local package. See [RELEASING.md](RELEASING.md) for the maintainer release process:
+Install the published package from PyPI:
 
 ```bash
-git clone https://github.com/wearemmx/agent-reliability-toolkit.git
-cd agent-reliability-toolkit
-python -m pip install .
+python -m pip install agent-reliability-toolkit
 ```
+
+The package is also available on [PyPI](https://pypi.org/project/agent-reliability-toolkit/). For the maintainer release process, see [RELEASING.md](RELEASING.md).
 
 ## Quick start
 
