@@ -16,7 +16,22 @@ Agent demos often show a final answer but hide whether required actions ran, whe
 - Store SHA-256 digests of optional inputs and outputs instead of retaining raw payloads.
 - Serialize traces as JSON.
 - Evaluate required steps, failed steps, lifecycle validity, and terminal-step success.
-- No model, provider, orchestration framework, or network dependency.
+- No model, provider, orchestration framework, or runtime network dependency.
+
+## Requirements
+
+- Python 3.10 or newer.
+- No runtime third-party dependencies.
+
+## Install from source
+
+The project is not currently published on PyPI. Clone the repository and install the local package:
+
+```bash
+git clone https://github.com/wearemmx/agent-reliability-toolkit.git
+cd agent-reliability-toolkit
+python -m pip install .
+```
 
 ## Quick start
 
@@ -44,7 +59,7 @@ print(trace.to_json())
 The example injects a deterministic local search stub. It makes no network calls; replace the callable with your own tool integration.
 
 ```bash
-PYTHONPATH=src python examples/research_agent.py
+python examples/research_agent.py
 ```
 
 The workflow records planning, tool execution, and summarization. The integration tests cover both a successful tool call and a simulated tool exception.
@@ -52,12 +67,12 @@ The workflow records planning, tool execution, and summarization. The integratio
 ## Run tests
 
 ```bash
-PYTHONPATH=src python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
 ```
 
-The GitHub Actions workflow runs the suite on Python 3.10–3.13 for pushes and pull requests.
+GitHub Actions runs the test suite on Python 3.10–3.13 and builds and smoke-installs the wheel.
 
-## Important limitations
+## Design boundaries and limitations
 
 - The library records what the integrating application reports; it cannot independently prove that an external action occurred.
 - The included search tool is a deterministic test stub, not live search.
@@ -76,4 +91,4 @@ See [SECURITY.md](SECURITY.md). Do not report vulnerabilities in public issues.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+The repository currently declares Apache-2.0. See [LICENSE](LICENSE). The license text and GitHub's detected license metadata should be reconciled before relying on that declaration.
