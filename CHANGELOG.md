@@ -2,10 +2,9 @@
 
 All notable changes to this project are documented here.
 
-No GitHub Release or PyPI publication has been created for these source versions.
-
 ## 0.3.1 — 2026-12-18
 
+- Published the `0.3.1` GitHub Release and PyPI distribution.
 - Reject error objects on non-failed steps to keep trace records internally consistent.
 - Validate error values and metadata types before appending records.
 - Fix README project-history formatting.
