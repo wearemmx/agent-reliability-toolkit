@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## 0.3.1 — 2026-12-18
+
+- Reject error objects on non-failed steps to keep trace records internally consistent.
+- Validate error values and metadata types before appending records.
+- Fix README project-history formatting.
+
 ## 0.3.0 — 2026-12-18
 
 - Added explicit `start_step()` and `finish_step()` lifecycle helpers.
