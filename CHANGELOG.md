@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 - Reject error objects on non-failed steps to keep trace records internally consistent.
 - Validate error values and metadata types before appending records.
-- Fix README project-history formatting.
+- Fix README project-history formatting.\n- Restore the complete canonical Apache-2.0 license text.
 
 ## 0.3.0 — 2026-12-18
 
