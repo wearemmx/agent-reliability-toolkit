@@ -58,6 +58,15 @@ class RunTrace:
             raise ValueError(f"unsupported step status: {status!r}")
         if status == "started" and (output_data is not None or error is not None):
             raise ValueError("started steps cannot include output_data or error")
+        if error is not None and status != "failed":
+            raise ValueError("error can only be attached to failed steps")
+        if error is not None and not isinstance(error, BaseException):
+            raise TypeError("error must be an exception instance")
+        if metadata is not None:
+            if not isinstance(metadata, dict):
+                raise TypeError("metadata must be a dict with string keys and values")
+            if any(not isinstance(key, str) or not isinstance(value, str) for key, value in metadata.items()):
+                raise TypeError("metadata must contain only string keys and values")
         if status == "failed" and error is None:
             error_type = "UnspecifiedError"
         else:
