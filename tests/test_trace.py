@@ -75,6 +75,26 @@ class TraceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no active step"):
             trace.finish_step("missing", "succeeded")
 
+    def test_error_is_rejected_for_non_failed_status(self):
+        trace = RunTrace("run-12")
+        with self.assertRaisesRegex(ValueError, "only be attached to failed"):
+            trace.record("plan", "succeeded", error=RuntimeError("unexpected"))
+
+    def test_error_must_be_an_exception_instance(self):
+        trace = RunTrace("run-13")
+        with self.assertRaisesRegex(TypeError, "exception instance"):
+            trace.record("tool", "failed", error="not-an-exception")
+
+    def test_metadata_requires_string_keys_and_values(self):
+        trace = RunTrace("run-14")
+        with self.assertRaisesRegex(TypeError, "string keys and values"):
+            trace.record("tool", "succeeded", metadata={"attempt": 1})
+
+    def test_metadata_requires_a_dictionary(self):
+        trace = RunTrace("run-15")
+        with self.assertRaisesRegex(TypeError, "metadata must be a dict"):
+            trace.record("tool", "succeeded", metadata=[("provider", "demo")])
+
     def test_legacy_single_record_steps_remain_supported(self):
         trace = RunTrace("run-11")
         trace.record("plan", "succeeded")
