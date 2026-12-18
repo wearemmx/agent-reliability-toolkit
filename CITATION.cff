@@ -3,5 +3,5 @@ message: "If you use this software, please cite it as below."
 title: "Agent Reliability Toolkit"
 authors:
   - name: "ddDewMT"
-version: 0.3.0
+version: 0.3.1
 url: "https://github.com/wearemmx/agent-reliability-toolkit"
